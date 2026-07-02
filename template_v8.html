@@ -1,0 +1,309 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__MODULE_NAME__ - Forms Report</title>
+<style>
+:root{--sidebar-w:260px;--bg:#0b0d10;--panel:#11151b;--text:#e7edf5;--muted:#a8b3c2;--border:#263142;--accent:#6ea8fe;--hl:#2a3b55;}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--text); background:var(--bg); }
+.layout{display:flex; min-height:100vh;}
+.sidebar{width:var(--sidebar-w); flex:0 0 var(--sidebar-w); position:fixed; left:0; top:0; bottom:0; overflow:auto; background:var(--panel); border-right:1px solid var(--border); padding:14px 12px;}
+.content{margin-left:var(--sidebar-w); width:calc(100vw - var(--sidebar-w)); padding:18px 18px 60px;}
+h1{font-size:18px;margin:0 0 10px}
+h2{font-size:16px;margin:22px 0 10px}
+h3{font-size:14px;margin:14px 0 8px}
+.small{color:var(--muted);font-size:12px}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+.nav h3{margin:12px 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+.nav ul{list-style:none; padding-left:10px; margin:6px 0}
+.nav li{margin:4px 0}
+.nav a{display:block; padding:6px 8px; border-radius:8px; color:var(--text)}
+.nav a:hover{background:#0f1319}
+.nav a.active{background:#162030; outline:1px solid #203148}
+.controls{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 14px}
+button{background:#162030; color:var(--text); border:1px solid var(--border); padding:6px 10px; border-radius:10px; cursor:pointer}
+button:hover{border-color:#35507a}
+details{background:#0f1319; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin:10px 0}
+summary{cursor:pointer; user-select:none; font-weight:600}
+.section{scroll-margin-top:16px}
+.kv{display:grid; grid-template-columns:160px 1fr; gap:6px 12px; margin:8px 0}
+.kv div{padding:2px 0}
+.table-wrap{border:1px solid var(--border); border-radius:12px; overflow:auto; background:#0f1319}
+table{border-collapse:collapse; width:100%; min-width:900px}
+thead th{position:sticky; top:0; background:#121a25; border-bottom:1px solid var(--border); padding:8px; text-align:left; font-size:12px; color:var(--muted); z-index:2}
+tbody td{border-bottom:1px solid #1c2532; padding:8px; vertical-align:top; white-space:normal; word-break:break-word}
+tbody tr:nth-child(odd){background:#0d1117}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{margin:8px 0 0; background:#0b0d10; border:1px solid var(--border); padding:10px; border-radius:12px; overflow:auto}
+.copybar{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px}
+.copybtn{font-size:12px; padding:5px 8px}
+.badge{display:inline-block; padding:2px 8px; border:1px solid var(--border); border-radius:999px; color:var(--muted); font-size:12px}
+.hl{animation:hl 1.2s ease-out}
+@keyframes hl{0%{background:var(--hl)} 100%{background:transparent}}
+.inline-link{color:var(--accent);text-decoration:none;border-bottom:1px dashed rgba(124,176,255,.5)}
+.inline-link:hover{border-bottom-style:solid}
+
+.backlink{font-size:12px}
+
+/* link expand + highlight */
+.flash-target { animation: flashTarget 1.2s ease; }
+@keyframes flashTarget {
+  0% { outline: 2px solid rgba(255, 220, 120, .85); background: rgba(255, 220, 120, .18); }
+  100% { outline: 2px solid transparent; background: transparent; }
+}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px}
+.chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.03);
+  font-size:12px; line-height:1.6; white-space:nowrap}
+.chip code{font-size:12px}
+
+
+.sidebar{font-size:13px}
+.sidebar h2{font-size:14px}
+.sidebar h3{font-size:11px; letter-spacing:.08em}
+.sidebar a{padding:6px 10px}
+.sidebar .btn{padding:6px 10px; font-size:12px}
+.sidebar .navdet > summary{padding:0;margin:0}
+.sidebar .navdet > summary a{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.sidebar .navdet[open] > summary a{background:rgba(124,176,255,.10);border-color:rgba(124,176,255,.25)}
+.sidebar .subnav a{padding:6px 14px; font-size:12px; opacity:.92}
+.sidebar a{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block}
+
+
+/* Sidebar navigation (categories + submenus) */
+.navcat, .navsub { margin: 0 0 10px 0; padding: 0; }
+.navcat > summary, .navsub > summary { list-style: none; cursor: pointer; }
+.navcat > summary::-webkit-details-marker, .navsub > summary::-webkit-details-marker { display:none; }
+
+.navcat > summary{
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.72);
+  padding: 6px 10px;
+}
+.navcat[open] > summary{ color: var(--accent); }
+
+.navsub > summary{
+  padding: 6px 10px;
+  font-weight: 650;
+  color: rgba(255,255,255,.92);
+}
+.navsub[open] > summary{ color: var(--accent); }
+
+.navcat ul, .navsub ul{ margin: 2px 0 0 0; padding: 0; }
+.navcat li, .navsub li{ list-style: none; }
+
+.sidebar{ font-size:13px }
+.sidebar h2{ font-size:14px }
+.sidebar .btn{ padding:6px 10px; font-size:12px }
+.sidebar a{ padding:6px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+.sidebar .subnav{ margin-left: 10px; }
+.sidebar .subnav a{ padding:6px 14px; font-size:12px; opacity:.92; }
+.sidebar .navsub > summary a{ padding:0; margin:0; background:none; border:0; border-radius:0; color:inherit; text-decoration:none; display:inline; }
+
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>__MODULE_NAME__</h1>
+    <div class="small">__MODULE_TITLE__</div>
+    <div class="controls">
+      <button id="btnExpandAll">Expand all</button>
+      <button id="btnCollapseAll">Collapse all</button>
+      <button id="btnTop">Back to top</button>
+    </div>
+    <div class="nav">__NAV_HTML__</div>
+  </aside>
+  <main class="content">
+__CONTENT_HTML__
+</main>
+</div>
+<script>
+const q = (s,el=document)=>el.querySelector(s);
+const qa = (s,el=document)=>Array.from(el.querySelectorAll(s));
+
+function expandTo(el){
+  let p = el;
+  while(p){
+    if(p.tagName === 'DETAILS'){ p.open = true; }
+    p = p.parentElement;
+  }
+}
+
+function scrollToId(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  expandTo(el);
+  const top = el.getBoundingClientRect().top + window.scrollY - 12;
+  window.scrollTo({top, behavior:'smooth'});
+  // clear previous highlights
+  qa('.hl').forEach(x=>x.classList.remove('hl'));
+  void el.offsetWidth;
+  el.classList.add('hl');
+}
+
+function attachSmartLinks(){
+  // handle explicit data-target links
+  qa('a[data-target]').forEach(a=>{
+    a.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const id=a.getAttribute('data-target');
+      scrollToId(id);
+    });
+  });
+  // handle normal hash links (expand + highlight)
+  qa('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click', (e)=>{
+      const href = a.getAttribute('href');
+      if(!href || href.length<2) return;
+      const id = href.slice(1);
+      const el = document.getElementById(id);
+      if(!el) return;
+      e.preventDefault();
+      scrollToId(id);
+      history.replaceState(null, '', '#'+id);
+    });
+  });
+}
+
+function setAllDetails(open){
+  qa('details').forEach(d=>d.open=open);
+}
+
+function copyText(id){
+  const el=document.getElementById(id);
+  if(!el) return;
+  const txt=el.innerText;
+  navigator.clipboard.writeText(txt);
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  attachSmartLinks();
+  q('#btnExpandAll')?.addEventListener('click', ()=>setAllDetails(true));
+  q('#btnCollapseAll')?.addEventListener('click', ()=>setAllDetails(false));
+  q('#btnTop')?.addEventListener('click', ()=>window.scrollTo({top:0, behavior:'smooth'}));
+
+  // highlight on hash navigation
+  if(location.hash){
+    const id=location.hash.slice(1);
+    setTimeout(()=>scrollToId(id), 80);
+  }
+});
+</script>
+
+<script>
+(function(){
+  function expandParents(el){
+    let p = el;
+    while(p){
+      if(p.tagName && p.tagName.toLowerCase() === 'details'){
+        p.open = true;
+      }
+      p = p.parentElement;
+    }
+  }
+
+  function highlight(el){
+    if(!el) return;
+    el.classList.remove('flash-target');
+    void el.offsetWidth;
+    el.classList.add('flash-target');
+    setTimeout(()=>el.classList.remove('flash-target'), 1300);
+  }
+
+  function scrollToEl(el){
+    if(!el) return;
+    const rect = el.getBoundingClientRect();
+    const y = window.scrollY + rect.top - 10;
+    window.scrollTo({top: y, behavior: 'smooth'});
+  }
+
+  function goToHashV8(hash){
+    if(!hash || hash.length < 2) return;
+    const id = decodeURIComponent(hash.slice(1));
+    const el = document.getElementById(id);
+    if(!el) return;
+    expandParents(el);
+    scrollToEl(el);
+    highlight(el);
+  }
+
+  document.addEventListener('click', function(e){
+    const a = e.target.closest('a[href^="#"]');
+    if(!a) return;
+    const href = a.getAttribute('href');
+    if(!href || href === '#') return;
+    setTimeout(()=>goToHashV8(href), 0);
+  });
+
+  window.addEventListener('hashchange', ()=>goToHashV8(location.hash));
+  setTimeout(()=>goToHashV8(location.hash), 0);
+})();
+</script>
+
+
+<script>
+(function(){
+  function openDetailsTo(el){
+    if(!el) return;
+    // open target if it's a <details>
+    if(el.tagName === 'DETAILS'){ el.open = true; }
+    // open all ancestor <details>
+    let p = el.parentElement;
+    while(p){
+      if(p.tagName === 'DETAILS'){ p.open = true; }
+      p = p.parentElement;
+    }
+  }
+  function highlight(el){
+    if(!el) return;
+    el.classList.remove('hl');
+    void el.offsetWidth;
+    el.classList.add('hl');
+    setTimeout(()=>el.classList.remove('hl'), 1200);
+  }
+  function scrollToTarget(el){
+    const y = el.getBoundingClientRect().top + window.scrollY - 72;
+    window.scrollTo({top:y, behavior:'smooth'});
+  }
+  function goTo(id){
+    const el = document.getElementById(id);
+    if(!el) return false;
+    openDetailsTo(el);
+    const det = el.closest('details');
+    if(det) det.open = true;
+    scrollToTarget(el);
+    highlight(el);
+    return true;
+  }
+
+  document.addEventListener('click', function(ev){
+    const a = ev.target.closest('a[href^="#"]');
+    if(!a) return;
+    const href = a.getAttribute('href');
+    if(!href || href === '#') return;
+    const id = decodeURIComponent(href.slice(1));
+    if(!id) return;
+    ev.preventDefault();
+    history.replaceState(null, '', href);
+    goTo(id);
+  }, true);
+
+  window.addEventListener('hashchange', function(){
+    const id = decodeURIComponent(location.hash.slice(1));
+    if(id) goTo(id);
+  });
+  if(location.hash){
+    const id = decodeURIComponent(location.hash.slice(1));
+    if(id) setTimeout(()=>goTo(id), 50);
+  }
+})();
+</script>
+
+</body></html>
